@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Table,
   TableBody,
@@ -32,6 +32,11 @@ export function TransactionsTable() {
     useState<Transaction[]>(mockTransactions);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
 
   const handleGenerateTransactions = async () => {
@@ -119,7 +124,7 @@ export function TransactionsTable() {
             {transactions.map((transaction) => (
               <TableRow key={transaction.id}>
                 <TableCell>
-                  {transaction.time.toLocaleTimeString()}
+                  {isClient ? transaction.time.toLocaleTimeString() : '...'}
                 </TableCell>
                 <TableCell className="font-mono">{transaction.cardId}</TableCell>
                 <TableCell>{transaction.location}</TableCell>
