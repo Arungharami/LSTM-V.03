@@ -19,7 +19,7 @@ const SyntheticTransactionSchema = z.object({
   time: z.string().datetime().describe('The transaction timestamp in ISO 8601 format.'),
   location: z.string().describe('The location where the transaction occurred (e.g., "London, UK", "Online").'),
   merchantCategory: z.string().describe('The category of the merchant (e.g., "Groceries", "Online Retail", "Travel", "Electronics").'),
-  rawFeatures: z.record(z.union([z.string(), z.number()])).describe('Placeholder for raw features used by the model, as a key-value object.'),
+  rawFeatures: z.record(z.union([z.string(), z.number(), z.boolean()])).describe('Placeholder for raw features used by the model, as a key-value object.'),
 });
 
 export type SyntheticTransaction = z.infer<typeof SyntheticTransactionSchema>;
