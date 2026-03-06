@@ -8,6 +8,7 @@ import {
   Settings,
   ShieldAlert,
   Wallet,
+  Beaker
 } from 'lucide-react';
 
 import {
@@ -33,6 +34,11 @@ const menuItems = [
     href: '/analytics',
     label: 'Analytics',
     icon: BarChart2,
+  },
+  {
+    href: '/simulation',
+    label: 'Simulation',
+    icon: Beaker,
   },
   {
     href: '/admin',

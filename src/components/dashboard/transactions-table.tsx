@@ -36,6 +36,45 @@ export function TransactionsTable() {
 
   useEffect(() => {
     setIsClient(true);
+    // Add a default reviewed and dismissed transaction for demonstration
+    const reviewedTxn = mockTransactions.find(t => t.id === 'txn_6_generated_high_risk');
+    const userConfirmedTxn = mockTransactions.find(t => t.id === 'txn_7_user_confirmed');
+    if (!reviewedTxn) {
+      mockAlerts.push({
+        id: 'alert_3',
+        transactionId: 'txn_6_generated_high_risk',
+        fraudProbability: 0.88,
+        status: 'reviewed',
+        assignedTo: 'user-3',
+        notes: [
+          {
+            content: 'User confirmed the transaction was legitimate. False positive.',
+            authorId: 'user-3',
+            timestamp: new Date('2024-05-21T11:30:00Z'),
+          },
+        ],
+        createdAt: new Date('2024-05-21T10:00:00Z'),
+        updatedAt: new Date('2024-05-21T11:30:00Z'),
+      });
+    }
+     if (!userConfirmedTxn) {
+      mockAlerts.push({
+        id: 'alert_4',
+        transactionId: 'txn_7_user_confirmed',
+        fraudProbability: 0.95,
+        status: 'dismissed',
+        assignedTo: 'user-1',
+        notes: [
+          {
+            content: 'Confirmed with user, this was a gift purchase.',
+            authorId: 'user-1',
+            timestamp: new Date('2024-05-20T11:30:00Z'),
+          },
+        ],
+        createdAt: new Date('2024-05-20T10:00:00Z'),
+        updatedAt: new Date('2024-05-20T11:30:00Z'),
+      });
+    }
   }, []);
 
 
@@ -46,7 +85,8 @@ export function TransactionsTable() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          prompt: "5 new transactions: one high-value international purchase, one small coffee shop purchase, one mid-value online retail, one flagged transaction for unusual merchant, and one standard grocery shopping.",
+          count: 5,
+          prompt: "one high-value international purchase, one small coffee shop purchase, one mid-value online retail, one flagged transaction for unusual merchant, and one standard grocery shopping.",
         }),
       });
 
@@ -129,7 +169,7 @@ export function TransactionsTable() {
               return (
               <TableRow key={transaction.id}>
                 <TableCell>
-                  {isClient ? transaction.time.toLocaleTimeString() : '...'}
+                  {isClient ? transaction.time.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '...'}
                 </TableCell>
                 <TableCell className="font-mono">{transaction.cardId}</TableCell>
                 <TableCell>{transaction.location}</TableCell>
