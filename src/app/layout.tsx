@@ -4,7 +4,7 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'SentinelFlow',
+  title: 'LSTM',
   description: 'Real-Time Credit Card Fraud Detection Platform',
 };
 

@@ -27,7 +27,7 @@ export default function LoginPage() {
       <div className="flex flex-col items-center space-y-4">
         <div className="flex items-center gap-2 text-2xl font-bold font-headline">
           <Wallet className="h-8 w-8 text-primary" />
-          <span>SentinelFlow</span>
+          <span>LSTM</span>
         </div>
         <Card className="w-full max-w-sm">
           <CardHeader>

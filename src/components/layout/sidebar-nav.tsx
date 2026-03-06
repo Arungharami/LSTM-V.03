@@ -55,7 +55,7 @@ export function SidebarNav() {
       <SidebarHeader className="h-14 items-center justify-center gap-2 px-2 text-lg font-semibold sm:h-16">
         <Wallet className="size-6 text-primary" />
         <span className="font-headline group-data-[collapsible=icon]:hidden">
-          SentinelFlow
+          LSTM
         </span>
       </SidebarHeader>
 
