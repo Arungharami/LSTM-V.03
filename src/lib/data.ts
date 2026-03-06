@@ -1,4 +1,4 @@
-import type { User, Transaction, Alert } from '@/lib/types';
+import type { User, Transaction, Alert, AlertNote } from '@/lib/types';
 
 export const mockUser: User = {
   id: 'user-1',
@@ -101,7 +101,13 @@ export const mockAlerts: Alert[] = [
     fraudProbability: 0.92,
     status: 'open',
     assignedTo: 'user-2',
-    notes: ['Unusual location and high amount for this user.'],
+    notes: [
+      {
+        content: 'Unusual location and high amount for this user.',
+        authorId: 'user-2',
+        timestamp: new Date('2024-05-22T14:30:05Z'),
+      },
+    ],
     createdAt: new Date('2024-05-22T14:30:05Z'),
     updatedAt: new Date('2024-05-22T14:30:05Z'),
   },
@@ -121,7 +127,13 @@ export const mockAlerts: Alert[] = [
     fraudProbability: 0.88,
     status: 'reviewed',
     assignedTo: 'user-3',
-    notes: ['User confirmed the transaction was legitimate. False positive.'],
+    notes: [
+      {
+        content: 'User confirmed the transaction was legitimate. False positive.',
+        authorId: 'user-3',
+        timestamp: new Date('2024-05-21T11:30:00Z'),
+      },
+    ],
     createdAt: new Date('2024-05-21T10:00:00Z'),
     updatedAt: new Date('2024-05-21T11:30:00Z'),
   },

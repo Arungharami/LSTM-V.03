@@ -1,4 +1,6 @@
 'use client';
+
+import { useState, useEffect } from 'react';
 import {
   Table,
   TableBody,
@@ -40,8 +42,37 @@ const statusStyles = {
 };
 
 export function AlertsTable() {
-  const alerts: Alert[] = mockAlerts;
-  
+  const [filters, setFilters] = useState({
+    transactionId: '',
+    status: '',
+    assignedTo: '',
+  });
+
+  const [filteredAlerts, setFilteredAlerts] = useState<Alert[]>(mockAlerts);
+
+  useEffect(() => {
+    let alertsToFilter = [...mockAlerts];
+
+    if (filters.transactionId) {
+      alertsToFilter = alertsToFilter.filter((alert) =>
+        alert.transactionId.toLowerCase().includes(filters.transactionId.toLowerCase())
+      );
+    }
+    if (filters.status) {
+      alertsToFilter = alertsToFilter.filter(
+        (alert) => alert.status === filters.status
+      );
+    }
+    if (filters.assignedTo) {
+      alertsToFilter = alertsToFilter.filter(
+        (alert) => alert.assignedTo === filters.assignedTo
+      );
+    }
+
+    setFilteredAlerts(alertsToFilter);
+  }, [filters]);
+
+
   const getAssignee = (userId: string | null) => {
     return mockUsers.find(u => u.id === userId);
   }
@@ -54,22 +85,35 @@ export function AlertsTable() {
           Review and manage automatically generated fraud alerts.
         </CardDescription>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-            <Input placeholder="Filter by Transaction ID..." className="max-w-sm" />
-            <Select>
+            <Input 
+              placeholder="Filter by Transaction ID..." 
+              className="max-w-sm" 
+              value={filters.transactionId}
+              onChange={(e) => setFilters(prev => ({...prev, transactionId: e.target.value}))}
+            />
+            <Select
+              value={filters.status}
+              onValueChange={(value) => setFilters(prev => ({...prev, status: value === 'all' ? '' : value}))}
+            >
               <SelectTrigger className="w-full sm:w-[180px]">
                 <SelectValue placeholder="Filter by Status" />
               </SelectTrigger>
               <SelectContent>
+                <SelectItem value="all">All Statuses</SelectItem>
                 <SelectItem value="open">Open</SelectItem>
                 <SelectItem value="reviewed">Reviewed</SelectItem>
                 <SelectItem value="dismissed">Dismissed</SelectItem>
               </SelectContent>
             </Select>
-             <Select>
+             <Select
+                value={filters.assignedTo}
+                onValueChange={(value) => setFilters(prev => ({...prev, assignedTo: value === 'all' ? '' : value}))}
+             >
               <SelectTrigger className="w-full sm:w-[180px]">
                 <SelectValue placeholder="Assigned to" />
               </SelectTrigger>
               <SelectContent>
+                <SelectItem value="all">All Users</SelectItem>
                 {mockUsers.map(user => (
                   <SelectItem key={user.id} value={user.id}>{user.displayName}</SelectItem>
                 ))}
@@ -92,7 +136,7 @@ export function AlertsTable() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {alerts.map((alert) => {
+            {filteredAlerts.map((alert) => {
               const assignee = getAssignee(alert.assignedTo);
               return (
               <TableRow key={alert.id}>

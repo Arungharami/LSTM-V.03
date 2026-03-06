@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowUpRight, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { Transaction } from '@/lib/types';
-import { mockTransactions } from '@/lib/data';
+import { mockTransactions, mockAlerts } from '@/lib/data';
 import Link from 'next/link';
 
 import type { GenerateSyntheticTransactionsOutput } from '@/ai/flows/generate-synthetic-transactions';
@@ -121,7 +121,12 @@ export function TransactionsTable() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {transactions.map((transaction) => (
+            {transactions.map((transaction) => {
+              const alertForTxn = mockAlerts.find(a => a.transactionId === transaction.id);
+              const linkUrl = (transaction.isFraud && alertForTxn) ? `/alerts/${alertForTxn.id}` : '#';
+              const isLinkDisabled = !transaction.isFraud || !alertForTxn;
+
+              return (
               <TableRow key={transaction.id}>
                 <TableCell>
                   {isClient ? transaction.time.toLocaleTimeString() : '...'}
@@ -146,14 +151,14 @@ export function TransactionsTable() {
                   </Badge>
                 </TableCell>
                 <TableCell className="text-right">
-                  <Button asChild size="icon" variant="ghost" className="h-8 w-8">
-                     <Link href={transaction.isFraud ? `/alerts/alert_${transaction.id}` : '#'}>
+                  <Button asChild size="icon" variant="ghost" className="h-8 w-8" disabled={isLinkDisabled}>
+                     <Link href={linkUrl}>
                       <ArrowUpRight className="h-4 w-4" />
                     </Link>
                   </Button>
                 </TableCell>
               </TableRow>
-            ))}
+            )})}
           </TableBody>
         </Table>
       </CardContent>

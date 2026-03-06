@@ -30,13 +30,19 @@ export type FraudPrediction = {
   createdAt: Date;
 };
 
+export type AlertNote = {
+  content: string;
+  authorId: string;
+  timestamp: Date;
+};
+
 export type Alert = {
   id: string;
   transactionId: string;
   fraudProbability: number;
   status: 'open' | 'reviewed' | 'dismissed';
   assignedTo: string | null; // user id
-  notes: string[];
+  notes: AlertNote[];
   createdAt: Date;
   updatedAt: Date;
 };

@@ -1,3 +1,5 @@
+'use client';
+
 import { PageHeader } from '@/components/shared/page-header';
 import {
   Card,
@@ -9,8 +11,19 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
 
 export default function AdminPage() {
+  const { toast } = useToast();
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    toast({
+      title: 'Settings Saved',
+      description: 'Global settings have been updated.',
+    });
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Admin Settings" />
@@ -22,7 +35,7 @@ export default function AdminPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form className="grid max-w-md gap-4">
+          <form className="grid max-w-md gap-4" onSubmit={handleSubmit}>
             <div className="grid gap-2">
               <Label htmlFor="fraud-threshold">Fraud Threshold</Label>
               <Input
@@ -39,7 +52,7 @@ export default function AdminPage() {
               </p>
             </div>
             <div className="flex justify-end">
-              <Button>Save Settings</Button>
+              <Button type="submit">Save Settings</Button>
             </div>
           </form>
         </CardContent>
