@@ -16,9 +16,7 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarFooter,
 } from '@/components/ui/sidebar';
-import { Button } from '../ui/button';
 
 const menuItems = [
   {
@@ -74,13 +72,6 @@ export function SidebarNav() {
           </SidebarMenuItem>
         ))}
       </SidebarMenu>
-      
-      <SidebarFooter className="p-2">
-        <Button variant="outline" className="w-full justify-start group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-0">
-          <Settings className="size-4"/>
-          <span className="group-data-[collapsible=icon]:hidden ml-2">App Settings</span>
-        </Button>
-      </SidebarFooter>
     </Sidebar>
   );
 }

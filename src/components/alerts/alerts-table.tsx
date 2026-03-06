@@ -23,7 +23,13 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuPortal,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { MoreHorizontal } from 'lucide-react';
@@ -42,40 +48,46 @@ const statusStyles = {
 };
 
 export function AlertsTable() {
+  const [alerts, setAlerts] = useState<Alert[]>(mockAlerts);
   const [filters, setFilters] = useState({
     transactionId: '',
     status: '',
     assignedTo: '',
   });
-
-  const [filteredAlerts, setFilteredAlerts] = useState<Alert[]>(mockAlerts);
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    let alertsToFilter = [...mockAlerts];
+    setIsClient(true);
+  }, []);
 
-    if (filters.transactionId) {
-      alertsToFilter = alertsToFilter.filter((alert) =>
-        alert.transactionId.toLowerCase().includes(filters.transactionId.toLowerCase())
-      );
+  const filteredAlerts = alerts.filter((alert) => {
+    if (filters.transactionId && !alert.transactionId.toLowerCase().includes(filters.transactionId.toLowerCase())) {
+      return false;
     }
-    if (filters.status) {
-      alertsToFilter = alertsToFilter.filter(
-        (alert) => alert.status === filters.status
-      );
+    if (filters.status && alert.status !== filters.status) {
+      return false;
     }
-    if (filters.assignedTo) {
-      alertsToFilter = alertsToFilter.filter(
-        (alert) => alert.assignedTo === filters.assignedTo
-      );
+    if (filters.assignedTo && alert.assignedTo !== filters.assignedTo) {
+      return false;
     }
-
-    setFilteredAlerts(alertsToFilter);
-  }, [filters]);
-
+    return true;
+  });
 
   const getAssignee = (userId: string | null) => {
     return mockUsers.find(u => u.id === userId);
   }
+  
+  const handleStatusChange = (alertId: string, status: 'open' | 'reviewed' | 'dismissed') => {
+    setAlerts(currentAlerts =>
+      currentAlerts.map(a => (a.id === alertId ? { ...a, status, updatedAt: new Date() } : a))
+    );
+  };
+
+  const handleAssigneeChange = (alertId: string, userId: string) => {
+    setAlerts(currentAlerts =>
+      currentAlerts.map(a => (a.id === alertId ? { ...a, assignedTo: userId, updatedAt: new Date() } : a))
+    );
+  };
 
   return (
     <Card>
@@ -170,11 +182,11 @@ export function AlertsTable() {
                     )}
                 </TableCell>
                 <TableCell>
-                  {alert.createdAt.toLocaleDateString('en-US', {
+                  {isClient ? alert.createdAt.toLocaleDateString('en-US', {
                     year: 'numeric',
                     month: 'short',
                     day: 'numeric',
-                  })}
+                  }) : '...'}
                 </TableCell>
                 <TableCell>
                   <DropdownMenu>
@@ -188,8 +200,36 @@ export function AlertsTable() {
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
                       <DropdownMenuItem asChild><Link href={`/alerts/${alert.id}`}>View Details</Link></DropdownMenuItem>
                       <DropdownMenuSeparator />
-                      <DropdownMenuItem>Assign to...</DropdownMenuItem>
-                      <DropdownMenuItem>Change Status</DropdownMenuItem>
+                      <DropdownMenuSub>
+                          <DropdownMenuSubTrigger>Assign to...</DropdownMenuSubTrigger>
+                          <DropdownMenuPortal>
+                              <DropdownMenuSubContent>
+                                  <DropdownMenuRadioGroup
+                                      value={alert.assignedTo || ''}
+                                      onValueChange={(userId) => handleAssigneeChange(alert.id, userId)}
+                                  >
+                                      {mockUsers.map(user => (
+                                          <DropdownMenuRadioItem key={user.id} value={user.id}>{user.displayName}</DropdownMenuRadioItem>
+                                      ))}
+                                  </DropdownMenuRadioGroup>
+                              </DropdownMenuSubContent>
+                          </DropdownMenuPortal>
+                      </DropdownMenuSub>
+                      <DropdownMenuSub>
+                          <DropdownMenuSubTrigger>Change Status</DropdownMenuSubTrigger>
+                          <DropdownMenuPortal>
+                              <DropdownMenuSubContent>
+                                  <DropdownMenuRadioGroup
+                                      value={alert.status}
+                                      onValueChange={(status) => handleStatusChange(alert.id, status as any)}
+                                  >
+                                      <DropdownMenuRadioItem value="open">Open</DropdownMenuRadioItem>
+                                      <DropdownMenuRadioItem value="reviewed">Reviewed</DropdownMenuRadioItem>
+                                      <DropdownMenuRadioItem value="dismissed">Dismissed</DropdownMenuRadioItem>
+                                  </DropdownMenuRadioGroup>
+                              </DropdownMenuSubContent>
+                          </DropdownMenuPortal>
+                      </DropdownMenuSub>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>
